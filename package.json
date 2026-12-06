@@ -1,0 +1,49 @@
+{
+  "name": "@albizures/eslint-config",
+  "version": "0.1.0",
+  "description": "albizures' shared ESLint flat config",
+  "license": "MIT",
+  "author": "Jose Albizures",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "default": "./index.js"
+    }
+  },
+  "main": "./index.js",
+  "types": "./index.d.ts",
+  "files": [
+    "index.js",
+    "index.d.ts"
+  ],
+  "keywords": [
+    "eslint",
+    "eslint-config",
+    "eslintconfig",
+    "flat-config"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/albizures/eslint-config.git"
+  },
+  "homepage": "https://github.com/albizures/eslint-config#readme",
+  "bugs": "https://github.com/albizures/eslint-config/issues",
+  "engines": {
+    "node": "^20.19.0 || ^22.13.0 || >=24"
+  },
+  "peerDependencies": {
+    "eslint": "^10.0.0"
+  },
+  "scripts": {
+    "lint": "eslint .",
+    "test": "node --test"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "packageManager": "pnpm@11.24.0",
+  "devDependencies": {
+    "eslint": "^10.16.0"
+  }
+}
