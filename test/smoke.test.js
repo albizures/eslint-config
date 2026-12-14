@@ -14,6 +14,10 @@ async function lint(code, { filePath = "sample.js", options } = {}) {
   return result;
 }
 
+function ruleIds(result) {
+  return result.messages.map((message) => message.ruleId);
+}
+
 /** Evaluate an expression in a process where `typescript` can't be resolved. */
 function runWithoutTypescript(expression) {
   const script = `
@@ -48,10 +52,7 @@ test("ESLint loads the config and lints a file", async () => {
 
 test("reports problems from ESLint's recommended rules", async () => {
   const result = await lint("const answer = 42;\n");
-  assert.deepEqual(
-    result.messages.map((message) => message.ruleId),
-    ["no-unused-vars"],
-  );
+  assert.deepEqual(ruleIds(result), ["no-unused-vars"]);
 });
 
 test("typescript: true reports typescript-eslint's recommended rules in TypeScript files", async () => {
@@ -61,7 +62,7 @@ test("typescript: true reports typescript-eslint's recommended rules in TypeScri
       options: { typescript: true },
     });
     assert.deepEqual(
-      result.messages.map((message) => message.ruleId),
+      ruleIds(result),
       ["@typescript-eslint/no-explicit-any"],
       filePath,
     );
@@ -73,10 +74,7 @@ test("typescript: true leaves JavaScript files to the JavaScript rules", async (
     filePath: "sample.cjs",
     options: { typescript: true },
   });
-  assert.deepEqual(
-    result.messages.map((message) => message.ruleId),
-    ["no-unused-vars"],
-  );
+  assert.deepEqual(ruleIds(result), ["no-unused-vars"]);
 });
 
 test("needs typescript only when the typescript option is on", () => {
