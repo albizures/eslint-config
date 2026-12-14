@@ -5,12 +5,15 @@ import { test } from "node:test";
 import { ESLint } from "eslint";
 import albizures from "../index.js";
 
-async function lint(code, { filePath = "sample.js", options } = {}) {
-  const eslint = new ESLint({
+function createESLint(options, projectConfigs = []) {
+  return new ESLint({
     overrideConfigFile: true,
-    overrideConfig: albizures(options),
+    overrideConfig: [...albizures(options), ...projectConfigs],
   });
-  const [result] = await eslint.lintText(code, { filePath });
+}
+
+async function lint(code, { filePath = "sample.js", options } = {}) {
+  const [result] = await createESLint(options).lintText(code, { filePath });
   return result;
 }
 
@@ -84,4 +87,41 @@ test("needs typescript only when the typescript option is on", () => {
   const withOption = runWithoutTypescript("albizures({ typescript: true })");
   assert.notEqual(withOption.status, 0);
   assert.match(withOption.stderr, /Cannot find module 'typescript'/);
+});
+
+test("ignores dist, build and coverage at any depth, for the project's own configs too", async () => {
+  const eslint = createESLint(undefined, [{ files: ["**/*.js", "**/*.vue"] }]);
+  for (const filePath of [
+    "dist/sample.js",
+    "build/sample.js",
+    "coverage/sample.js",
+    "packages/app/dist/sample.js",
+    "packages/app/build/assets/sample.js",
+    "packages/app/coverage/sample.js",
+    "dist/sample.vue",
+  ]) {
+    assert.equal(await eslint.isPathIgnored(filePath), true, filePath);
+  }
+  for (const filePath of ["src/sample.js", "src/sample.vue", "src/build.js"]) {
+    assert.equal(await eslint.isPathIgnored(filePath), false, filePath);
+  }
+});
+
+test("ignores adds the project's patterns to the defaults", async () => {
+  const eslint = createESLint({ ignores: ["**/generated/"] });
+  assert.equal(await eslint.isPathIgnored("src/generated/sample.js"), true);
+  assert.equal(await eslint.isPathIgnored("dist/sample.js"), true);
+  assert.equal(await eslint.isPathIgnored("src/sample.js"), false);
+});
+
+test("a negated ignores pattern brings a default back", async () => {
+  const options = { ignores: ["!**/build/"] };
+  for (const filePath of ["build/sample.js", "packages/app/build/sample.js"]) {
+    const result = await lint("const answer = 42;\n", { filePath, options });
+    assert.deepEqual(ruleIds(result), ["no-unused-vars"], filePath);
+  }
+  assert.equal(
+    await createESLint(options).isPathIgnored("dist/sample.js"),
+    true,
+  );
 });

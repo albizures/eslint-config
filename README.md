@@ -49,6 +49,27 @@ export default defineConfig([albizures({ typescript: true })]);
 
 Projects that leave the option off don't need `typescript`.
 
+### `ignores`
+
+`albizures()` skips `dist`, `build` and `coverage` directories at any depth. This covers the whole config, including configs you add yourself. The default patterns are `**/dist/`, `**/build/` and `**/coverage/`. ESLint already ignores `node_modules` and `.git`.
+
+Pass `ignores` to skip more. Your [patterns](https://eslint.org/docs/latest/use/configure/ignore) are added after the defaults, so a negated one brings a default back:
+
+```js
+// eslint.config.js
+import { defineConfig } from "eslint/config";
+import albizures from "@albizures/eslint-config";
+
+export default defineConfig([
+  albizures({
+    ignores: [
+      "**/generated/", // also skip these
+      "!**/build/", // lint these again
+    ],
+  }),
+]);
+```
+
 ## Globals
 
 The config declares no globals, because each project runs in its own environment. Until you declare yours, `no-undef` reports names such as `console` and `process`. The [`globals`](https://github.com/sindresorhus/globals) package lists them by environment:

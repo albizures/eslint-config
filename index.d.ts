@@ -8,6 +8,15 @@ export interface Options {
    * @default false
    */
   typescript?: boolean;
+
+  /**
+   * Patterns to ignore across the whole config, added after the defaults:
+   * `dist`, `build` and `coverage` directories at any depth. To bring a default
+   * back, pass its pattern negated with a leading `!`, as the README shows.
+   *
+   * @default []
+   */
+  ignores?: string[];
 }
 
 /** Build albizures' ESLint flat config. */
