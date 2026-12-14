@@ -21,11 +21,33 @@ export default defineConfig([
 ]);
 ```
 
-`albizures()` returns an array of flat configs. It takes no options yet.
+`albizures()` returns an array of flat configs. Pass it [options](#options) to change what it covers.
 
 ## Rules
 
 `albizures()` applies ESLint's [recommended JavaScript rules](https://eslint.org/docs/latest/rules), the ones marked as recommended in that list. They come from `@eslint/js`, which is installed with this package.
+
+## Options
+
+### `typescript`
+
+Off by default. `albizures({ typescript: true })` also applies typescript-eslint's [recommended rules](https://typescript-eslint.io/users/configs#recommended) to TypeScript files: `.ts`, `.tsx`, `.mts` and `.cts`. JavaScript files keep only the JavaScript rules. Rules that need type information aren't included.
+
+`typescript-eslint` is installed with this package, but the option needs `typescript` in your project, from 4.8.4 up to but not including 6.1:
+
+```sh
+pnpm add -D typescript@~6.0.0
+```
+
+```js
+// eslint.config.js
+import { defineConfig } from "eslint/config";
+import albizures from "@albizures/eslint-config";
+
+export default defineConfig([albizures({ typescript: true })]);
+```
+
+Projects that leave the option off don't need `typescript`.
 
 ## Globals
 
