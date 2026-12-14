@@ -5,7 +5,7 @@ import { test } from "node:test";
 import { ESLint } from "eslint";
 import albizures from "../index.js";
 
-function createESLint(options, projectConfigs = []) {
+function createESLint({ options, projectConfigs = [] } = {}) {
   return new ESLint({
     overrideConfigFile: true,
     overrideConfig: [...albizures(options), ...projectConfigs],
@@ -13,7 +13,7 @@ function createESLint(options, projectConfigs = []) {
 }
 
 async function lint(code, { filePath = "sample.js", options } = {}) {
-  const [result] = await createESLint(options).lintText(code, { filePath });
+  const [result] = await createESLint({ options }).lintText(code, { filePath });
   return result;
 }
 
@@ -90,7 +90,9 @@ test("needs typescript only when the typescript option is on", () => {
 });
 
 test("ignores dist, build and coverage at any depth, for the project's own configs too", async () => {
-  const eslint = createESLint(undefined, [{ files: ["**/*.js", "**/*.vue"] }]);
+  const eslint = createESLint({
+    projectConfigs: [{ files: ["**/*.js", "**/*.vue"] }],
+  });
   for (const filePath of [
     "dist/sample.js",
     "build/sample.js",
@@ -108,7 +110,9 @@ test("ignores dist, build and coverage at any depth, for the project's own confi
 });
 
 test("ignores adds the project's patterns to the defaults", async () => {
-  const eslint = createESLint({ ignores: ["**/generated/"] });
+  const eslint = createESLint({
+    options: { ignores: ["**/generated/"] },
+  });
   assert.equal(await eslint.isPathIgnored("src/generated/sample.js"), true);
   assert.equal(await eslint.isPathIgnored("dist/sample.js"), true);
   assert.equal(await eslint.isPathIgnored("src/sample.js"), false);
@@ -121,7 +125,7 @@ test("a negated ignores pattern brings a default back", async () => {
     assert.deepEqual(ruleIds(result), ["no-unused-vars"], filePath);
   }
   assert.equal(
-    await createESLint(options).isPathIgnored("dist/sample.js"),
+    await createESLint({ options }).isPathIgnored("dist/sample.js"),
     true,
   );
 });
