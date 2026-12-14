@@ -1,11 +1,11 @@
 // @ts-check
+import js from "@eslint/js";
 
 /**
  * Build albizures' ESLint flat config.
  *
- * @param {import('./index.d.ts').Options} [_options] reserved for future presets
  * @returns {import('eslint').Linter.Config[]}
  */
-export default function albizures(_options = {}) {
-  return [{ name: "albizures/base" }];
+export default function albizures() {
+  return [{ ...js.configs.recommended, name: "albizures/base" }];
 }
